@@ -1,16 +1,19 @@
 import React, { useEffect, useRef, useState } from 'react';
 import type { SiteTranslation } from '../data/translations';
-import { ChevronLeftIcon, ChevronRightIcon } from './Icons';
+import { ChevronLeftIcon, ChevronRightIcon, CloseIcon } from './Icons';
 
 interface StorySectionProps {
   copy: SiteTranslation['story'];
 }
 
+const RELIEF_WIDTH = 600;
+const RELIEF_HEIGHT = 122;
+
 const TOPO_NODES = [
-  { x: 112, y: 24, label: 'Etna' },
-  { x: 256, y: 66, label: 'Contrade' },
-  { x: 406, y: 86, label: 'Cantina' },
-  { x: 526, y: 92, label: 'Riposto' },
+  { x: 112, y: 24, labelX: 112, labelY: 43, label: 'Etna' },
+  { x: 256, y: 66, labelX: 256, labelY: 50, label: 'Contrade' },
+  { x: 406, y: 86, labelX: 406, labelY: 70, label: 'Cantina' },
+  { x: 526, y: 92, labelX: 526, labelY: 76, label: 'Riposto' },
 ];
 
 const TOPO_PATH =
@@ -18,10 +21,9 @@ const TOPO_PATH =
 
 export const StorySection: React.FC<StorySectionProps> = ({ copy }) => {
   const sectionRef = useRef<HTMLElement>(null);
-  const mobileTrackRef = useRef<HTMLDivElement>(null);
-  const mediaColRef = useRef<HTMLDivElement>(null);
   const chapterRefs = useRef<Array<HTMLLIElement | null>>([]);
   const [activeIdx, setActiveIdx] = useState(0);
+  const [mobileOpen, setMobileOpen] = useState(false);
   const [prefersReduced, setPrefersReduced] = useState(false);
   const [preloadSlides, setPreloadSlides] = useState(false);
 
@@ -55,25 +57,9 @@ export const StorySection: React.FC<StorySectionProps> = ({ copy }) => {
   useEffect(() => {
     let rafId: number | null = null;
 
-    const updateFromScroll = () => {
+    const updateDesktopFromScroll = () => {
       rafId = null;
-      const isMobile = window.innerWidth <= 960;
-
-      if (isMobile) {
-        const trackEl = mobileTrackRef.current;
-        const mediaEl = mediaColRef.current;
-        if (!trackEl || !mediaEl) return;
-
-        const trackRect = trackEl.getBoundingClientRect();
-        const mediaHeight = mediaEl.getBoundingClientRect().height;
-        const travel = Math.max(1, trackRect.height - mediaHeight - 74);
-        const raw = (74 - trackRect.top) / travel;
-        const clamped = Math.max(0, Math.min(0.9999, raw));
-        const nextIdx = Math.min(chapters.length - 1, Math.floor(clamped * chapters.length));
-
-        setActiveIdx((prev) => (prev === nextIdx ? prev : nextIdx));
-        return;
-      }
+      if (window.innerWidth <= 960) return;
 
       const targetY = window.innerHeight * 0.46;
       let bestIdx = 0;
@@ -95,10 +81,10 @@ export const StorySection: React.FC<StorySectionProps> = ({ copy }) => {
 
     const onScroll = () => {
       if (rafId !== null) return;
-      rafId = requestAnimationFrame(updateFromScroll);
+      rafId = requestAnimationFrame(updateDesktopFromScroll);
     };
 
-    updateFromScroll();
+    updateDesktopFromScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll, { passive: true });
     return () => {
@@ -108,7 +94,8 @@ export const StorySection: React.FC<StorySectionProps> = ({ copy }) => {
     };
   }, [chapters.length]);
 
-  const goToChapter = (idx: number) => {
+  const goToChapter = (idx: number, openOnMobile = false) => {
+    setPreloadSlides(true);
     setActiveIdx(idx);
 
     if (window.innerWidth > 960) {
@@ -116,27 +103,23 @@ export const StorySection: React.FC<StorySectionProps> = ({ copy }) => {
         behavior: prefersReduced ? 'auto' : 'smooth',
         block: 'center',
       });
-    } else {
-      const trackEl = mobileTrackRef.current;
-      const mediaEl = mediaColRef.current;
-      if (!trackEl || !mediaEl) return;
-
-      const trackRect = trackEl.getBoundingClientRect();
-      const mediaHeight = mediaEl.getBoundingClientRect().height;
-      const travel = Math.max(1, trackRect.height - mediaHeight - 74);
-      const targetProgress = (idx + 0.35) / chapters.length;
-      const targetTop = window.scrollY + trackRect.top - 74 + targetProgress * travel;
-
-      window.scrollTo({
-        top: Math.max(0, targetTop),
-        behavior: prefersReduced ? 'auto' : 'smooth',
-      });
+    } else if (openOnMobile) {
+      setMobileOpen(true);
     }
+  };
+
+  const handleDotSelect = (idx: number) => {
+    goToChapter(idx, true);
+  };
+
+  const handleMountainToggle = () => {
+    setPreloadSlides(true);
+    setMobileOpen((prev) => !prev);
   };
 
   const handleStep = (dir: -1 | 1) => {
     const nextIdx = (activeIdx + dir + chapters.length) % chapters.length;
-    goToChapter(nextIdx);
+    goToChapter(nextIdx, true);
   };
 
   const activeNode = TOPO_NODES[activeIdx] ?? TOPO_NODES[0];
@@ -153,143 +136,240 @@ export const StorySection: React.FC<StorySectionProps> = ({ copy }) => {
           <p className="story-paragraph">{copy.paragraph}</p>
         </div>
 
-        <div ref={mobileTrackRef} className="story-mobile-track">
-          <div ref={mediaColRef} className="story-media-col">
-            <div className="story-relief" aria-hidden="true">
-              <svg viewBox="0 0 600 112" fill="none" className="story-relief-svg">
-                <path
-                  d="M 462 101 Q 478 97, 494 101 T 526 101 T 558 101 T 586 101"
-                  stroke="currentColor"
-                  strokeOpacity="0.22"
-                  strokeWidth="1.2"
-                />
-                <path
-                  d="M 484 107 Q 500 104, 516 107 T 548 107 T 578 107"
-                  stroke="currentColor"
-                  strokeOpacity="0.16"
-                  strokeWidth="1"
-                />
-
-                <path
-                  d={TOPO_PATH}
-                  stroke="currentColor"
-                  strokeOpacity="0.2"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                />
-
-                <path
-                  d={TOPO_PATH}
-                  pathLength={1}
-                  stroke="#8F4808"
-                  strokeWidth="2.2"
-                  strokeLinecap="round"
-                  style={{
-                    strokeDasharray: 1,
-                    strokeDashoffset: 1 - activeChapter.pathProgress,
-                    transition: prefersReduced
-                      ? 'none'
-                      : 'stroke-dashoffset 0.75s cubic-bezier(0.22, 0.8, 0.24, 1)',
-                  }}
-                />
-
-                {TOPO_NODES.map((node, idx) => (
-                  <circle
-                    key={node.label}
-                    cx={node.x}
-                    cy={node.y}
-                    r={idx <= activeIdx ? 4 : 3}
-                    fill={idx <= activeIdx ? '#8F4808' : '#F1EEE8'}
-                    stroke="#8F4808"
-                    strokeWidth="1.5"
-                  />
-                ))}
-
-                <g
-                  style={{
-                    transform: `translate(${activeNode.x}px, ${activeNode.y}px)`,
-                    transition: prefersReduced
-                      ? 'none'
-                      : 'transform 0.75s cubic-bezier(0.22, 0.8, 0.24, 1)',
-                  }}
+        <div className="story-mobile-track">
+          <div className="story-media-col">
+            <div className="story-relief">
+              <div className="story-relief-stage">
+                <svg
+                  viewBox={`0 0 ${RELIEF_WIDTH} ${RELIEF_HEIGHT}`}
+                  fill="none"
+                  className="story-relief-svg"
+                  aria-hidden="true"
                 >
-                  <circle r="10" fill="#D98A3D" fillOpacity="0.26" />
-                  <circle r="4.5" fill="#D98A3D" stroke="#1B1A1C" strokeWidth="1.2" />
-                </g>
-              </svg>
+                  <path
+                    d="M 462 103 Q 478 99, 494 103 T 526 103 T 558 103 T 586 103"
+                    stroke="currentColor"
+                    strokeOpacity="0.22"
+                    strokeWidth="1.2"
+                  />
+                  <path
+                    d="M 484 110 Q 500 107, 516 110 T 548 110 T 578 110"
+                    stroke="currentColor"
+                    strokeOpacity="0.16"
+                    strokeWidth="1"
+                  />
+
+                  <path
+                    d={TOPO_PATH}
+                    stroke="currentColor"
+                    strokeOpacity="0.2"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                  />
+
+                  <path
+                    d={TOPO_PATH}
+                    pathLength={1}
+                    stroke="#8F4808"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                    style={{
+                      strokeDasharray: 1,
+                      strokeDashoffset: 1 - activeChapter.pathProgress,
+                      transition: prefersReduced
+                        ? 'none'
+                        : 'stroke-dashoffset 0.75s cubic-bezier(0.22, 0.8, 0.24, 1)',
+                    }}
+                  />
+
+                  {TOPO_NODES.map((node, idx) => {
+                    const isSelected = idx === activeIdx;
+                    const isPassed = idx <= activeIdx;
+                    return (
+                      <g key={node.label}>
+                        <circle
+                          cx={node.x}
+                          cy={node.y}
+                          r={isSelected ? 8.5 : 7}
+                          fill="transparent"
+                          stroke="#8F4808"
+                          strokeOpacity={isSelected ? 0.35 : 0.22}
+                          strokeWidth="1"
+                        />
+                        <circle
+                          cx={node.x}
+                          cy={node.y}
+                          r={isPassed ? 4.2 : 3.5}
+                          fill={isPassed ? '#8F4808' : '#F1EEE8'}
+                          stroke="#8F4808"
+                          strokeWidth="1.6"
+                        />
+                        <text
+                          x={node.labelX}
+                          y={node.labelY}
+                          textAnchor="middle"
+                          fontSize="10"
+                          fontWeight={isSelected ? '700' : '500'}
+                          fill={isSelected ? '#8F4808' : 'currentColor'}
+                          fillOpacity={isSelected ? 1 : 0.56}
+                        >
+                          {chapters[idx]?.index ?? `0${idx + 1}`}
+                        </text>
+                      </g>
+                    );
+                  })}
+
+                  <g
+                    style={{
+                      transform: `translate(${activeNode.x}px, ${activeNode.y}px)`,
+                      transition: prefersReduced
+                        ? 'none'
+                        : 'transform 0.75s cubic-bezier(0.22, 0.8, 0.24, 1)',
+                    }}
+                  >
+                    <circle r="11" fill="#D98A3D" fillOpacity="0.28" />
+                    <circle r="4.8" fill="#D98A3D" stroke="#1B1A1C" strokeWidth="1.2" />
+                  </g>
+                </svg>
+
+                {/* Mobile background tap surface to reveal/hide the Etna journey */}
+                <button
+                  type="button"
+                  className="story-relief-canvas-btn"
+                  aria-expanded={mobileOpen}
+                  aria-controls="story-mobile-stage"
+                  aria-label={mobileOpen ? copy.closeJourney : copy.openJourney}
+                  onClick={handleMountainToggle}
+                />
+
+                {/* Interactive stage dots aligned over TOPO_NODES (mobile + desktop) */}
+                {TOPO_NODES.map((node, idx) => {
+                  const ch = chapters[idx];
+                  const isSelected = idx === activeIdx;
+                  return (
+                    <button
+                      key={node.label}
+                      type="button"
+                      className="story-relief-dot-btn"
+                      data-active={isSelected ? 'true' : 'false'}
+                      style={{
+                        left: `${(node.x / RELIEF_WIDTH) * 100}%`,
+                        top: `${(node.y / RELIEF_HEIGHT) * 100}%`,
+                      }}
+                      aria-label={`${ch?.index ?? idx + 1} · ${ch?.place ?? node.label}`}
+                      aria-pressed={isSelected}
+                      onClick={() => handleDotSelect(idx)}
+                    />
+                  );
+                })}
+              </div>
+
               <div className="story-relief-labels">
                 <span>{copy.peakLabel}</span>
                 <span className="story-relief-active">{activeChapter.place}</span>
                 <span>{copy.harborLabel}</span>
               </div>
+
+              <div className="story-relief-mobile-bar">
+                <span className="story-relief-mobile-hint">
+                  {mobileOpen
+                    ? `${activeChapter.index} · ${activeChapter.place}`
+                    : copy.exploreHint}
+                </span>
+                <button
+                  type="button"
+                  className="story-relief-toggle-btn"
+                  aria-expanded={mobileOpen}
+                  aria-controls="story-mobile-stage"
+                  onClick={handleMountainToggle}
+                >
+                  {mobileOpen ? copy.closeJourney : copy.openJourney}
+                </button>
+              </div>
             </div>
 
             <div
-              className="story-carousel"
-              role="region"
-              aria-roledescription="carousel"
-              aria-label={copy.carouselAria}
+              id="story-mobile-stage"
+              className="story-drawer"
+              data-open={mobileOpen ? 'true' : 'false'}
             >
-              <div className="story-photo-frame">
-                {chapters.map((chapter, idx) => {
-                  const shouldRender = idx === activeIdx || preloadSlides;
-                  if (!shouldRender) return null;
-                  return (
-                    <img
-                      key={chapter.index}
-                      src={chapter.image}
-                      alt={chapter.imageAlt}
-                      width={1152}
-                      height={864}
-                      loading="lazy"
-                      decoding="async"
-                      className="story-slide-img"
-                      data-active={idx === activeIdx ? 'true' : 'false'}
-                    />
-                  );
-                })}
+              <div
+                className="story-carousel"
+                role="region"
+                aria-roledescription="carousel"
+                aria-label={copy.carouselAria}
+              >
+                <div className="story-photo-frame">
+                  {chapters.map((chapter, idx) => {
+                    const shouldRender = idx === activeIdx || preloadSlides;
+                    if (!shouldRender) return null;
+                    return (
+                      <img
+                        key={chapter.index}
+                        src={chapter.image}
+                        alt={chapter.imageAlt}
+                        width={1152}
+                        height={864}
+                        loading="lazy"
+                        decoding="async"
+                        className="story-slide-img"
+                        data-active={idx === activeIdx ? 'true' : 'false'}
+                      />
+                    );
+                  })}
 
-                <div className="story-slide-caption">
-                  <span className="story-slide-place">{activeChapter.place}</span>
-                  <span className="story-slide-count num">
-                    {activeChapter.index} / 0{chapters.length}
-                  </span>
+                  <div className="story-slide-caption">
+                    <span className="story-slide-place">{activeChapter.place}</span>
+                    <span className="story-slide-count num">
+                      {activeChapter.index} / 0{chapters.length}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="story-carousel-bar">
+                  <div className="story-carousel-nav">
+                    <button
+                      type="button"
+                      className="icon-btn"
+                      onClick={() => handleStep(-1)}
+                      aria-label={copy.prevBtn}
+                    >
+                      <ChevronLeftIcon />
+                    </button>
+                    <button
+                      type="button"
+                      className="icon-btn"
+                      onClick={() => handleStep(1)}
+                      aria-label={copy.nextBtn}
+                    >
+                      <ChevronRightIcon />
+                    </button>
+                  </div>
+
+                  <span className="story-scroll-hint">{copy.scrollHint}</span>
+
+                  <button
+                    type="button"
+                    className="story-mobile-close"
+                    onClick={() => setMobileOpen(false)}
+                    aria-label={copy.closeJourney}
+                  >
+                    <CloseIcon />
+                    <span>{copy.closeJourney}</span>
+                  </button>
                 </div>
               </div>
 
-              <div className="story-carousel-bar">
-                <div className="story-carousel-nav">
-                  <button
-                    type="button"
-                    className="icon-btn"
-                    onClick={() => handleStep(-1)}
-                    aria-label={copy.prevBtn}
-                  >
-                    <ChevronLeftIcon />
-                  </button>
-                  <button
-                    type="button"
-                    className="icon-btn"
-                    onClick={() => handleStep(1)}
-                    aria-label={copy.nextBtn}
-                  >
-                    <ChevronRightIcon />
-                  </button>
+              {/* Mobile-only single-chapter card revealed on demand */}
+              <div className="story-mobile-chapter" aria-live="polite">
+                <div key={activeChapter.index} className="story-mobile-chapter-card">
+                  <div className="story-mobile-chapter-head">
+                    <span className="story-chapter-idx num">{activeChapter.index}</span>
+                    <span className="story-chapter-place">{activeChapter.place}</span>
+                  </div>
+                  <h3 className="story-mobile-chapter-title">{activeChapter.title}</h3>
+                  <p className="story-mobile-chapter-desc">{activeChapter.body}</p>
                 </div>
-
-                <span className="story-scroll-hint">{copy.scrollHint}</span>
-              </div>
-            </div>
-
-            {/* Mobile-only progressive single-chapter stage */}
-            <div className="story-mobile-chapter" aria-live="polite">
-              <div key={activeChapter.index} className="story-mobile-chapter-card">
-                <div className="story-mobile-chapter-head">
-                  <span className="story-chapter-idx num">{activeChapter.index}</span>
-                  <span className="story-chapter-place">{activeChapter.place}</span>
-                </div>
-                <h3 className="story-mobile-chapter-title">{activeChapter.title}</h3>
-                <p className="story-mobile-chapter-desc">{activeChapter.body}</p>
               </div>
             </div>
           </div>

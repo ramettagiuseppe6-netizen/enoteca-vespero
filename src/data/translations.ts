@@ -56,6 +56,9 @@ export interface SiteTranslation {
     prevBtn: string;
     nextBtn: string;
     scrollHint: string;
+    openJourney: string;
+    closeJourney: string;
+    exploreHint: string;
     chapters: StoryChapterCopy[];
   };
   catalog: {
@@ -217,7 +220,10 @@ export const TRANSLATIONS: Record<Language, SiteTranslation> = {
       harborLabel: 'Porto di Riposto',
       prevBtn: 'Tappa precedente',
       nextBtn: 'Tappa successiva',
-      scrollHint: 'Scorri per seguire la discesa',
+      scrollHint: 'Scorri o clicca una tappa',
+      openJourney: 'Esplora le 4 tappe',
+      closeJourney: 'Chiudi',
+      exploreHint: 'Tocca il profilo dell’Etna o un puntino sul percorso',
       chapters: [
         {
           index: '01',
@@ -437,7 +443,10 @@ export const TRANSLATIONS: Record<Language, SiteTranslation> = {
       harborLabel: 'Riposto harbor',
       prevBtn: 'Previous stage',
       nextBtn: 'Next stage',
-      scrollHint: 'Scroll to follow the descent',
+      scrollHint: 'Scroll or select a stage',
+      openJourney: 'Explore the 4 stages',
+      closeJourney: 'Close',
+      exploreHint: 'Tap Mount Etna or any dot along the route',
       chapters: [
         {
           index: '01',
@@ -656,7 +665,10 @@ export const TRANSLATIONS: Record<Language, SiteTranslation> = {
       harborLabel: 'Port de Riposto',
       prevBtn: 'Étape précédente',
       nextBtn: 'Étape suivante',
-      scrollHint: 'Faites défiler pour suivre la descente',
+      scrollHint: 'Faites défiler ou touchez une étape',
+      openJourney: 'Explorer les 4 étapes',
+      closeJourney: 'Fermer',
+      exploreHint: 'Touchez l’Etna ou un point du parcours',
       chapters: [
         {
           index: '01',
@@ -876,7 +888,10 @@ export const TRANSLATIONS: Record<Language, SiteTranslation> = {
       harborLabel: 'Puerto de Riposto',
       prevBtn: 'Etapa anterior',
       nextBtn: 'Etapa siguiente',
-      scrollHint: 'Desplaza para seguir el descenso',
+      scrollHint: 'Desplaza o toca una etapa',
+      openJourney: 'Explorar las 4 etapas',
+      closeJourney: 'Cerrar',
+      exploreHint: 'Toca el Etna o un punto del recorrido',
       chapters: [
         {
           index: '01',
