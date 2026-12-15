@@ -1,8 +1,12 @@
 import React, { useRef } from 'react';
-import { ENOTECA_INFO } from '../data/enoteca';
+import type { SiteTranslation } from '../data/translations';
 import { LivingPhoto } from './LivingPhoto';
 
-export const Hero: React.FC = () => {
+interface HeroProps {
+  copy: SiteTranslation['hero'];
+}
+
+export const Hero: React.FC<HeroProps> = ({ copy }) => {
   const sectionRef = useRef<HTMLElement>(null);
 
   return (
@@ -10,9 +14,9 @@ export const Hero: React.FC = () => {
       <div className="hero-photo-wrap">
         <LivingPhoto
           src="/images/hero-enoteca.jpg"
-          alt="Tre bottiglie di vino artigianale e due calici illuminati dal sole su un bancone di zinco"
-          width={1408}
-          height={768}
+          alt={copy.imgAlt}
+          width={1344}
+          height={756}
           fetchPriority="high"
           className="hero-photo"
           variant="hero"
@@ -22,22 +26,22 @@ export const Hero: React.FC = () => {
 
       <div className="hero-copy">
         <h1 id="hero-heading" className="display hero-title">
-          <span>Vino vivo,</span>
-          <span>senza</span>
-          <span>fretta.</span>
+          <span>{copy.line1}</span>
+          <span>{copy.line2}</span>
+          <span>{copy.line3}</span>
         </h1>
-        <p className="hero-line">{ENOTECA_INFO.heroSub}</p>
+        <p className="hero-line">{copy.sub}</p>
         <div className="hero-actions">
           <a href="#catalogo" className="btn btn-ink">
-            Esplora il catalogo
+            {copy.ctaCatalog}
           </a>
           <a href="#storia" className="btn btn-ghost">
-            La nostra storia
+            {copy.ctaStory}
           </a>
         </div>
       </div>
 
-      <p className="hero-foot">{ENOTECA_INFO.heroNote}</p>
+      <p className="hero-foot">{copy.footNote}</p>
     </section>
   );
 };

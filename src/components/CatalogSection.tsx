@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef } from 'react';
+import type { SiteTranslation } from '../data/translations';
 import { WINE_CATEGORIES, type WineBottle, type WineCategory } from '../data/wines';
 import { BottleArtwork } from './BottleArtwork';
 
@@ -9,6 +10,7 @@ interface CatalogSectionProps {
   searchQuery: string;
   onSearchChange: (q: string) => void;
   onSelectWine: (wine: WineBottle) => void;
+  copy: SiteTranslation['catalog'];
 }
 
 export const CatalogSection: React.FC<CatalogSectionProps> = ({
@@ -18,6 +20,7 @@ export const CatalogSection: React.FC<CatalogSectionProps> = ({
   searchQuery,
   onSearchChange,
   onSelectWine,
+  copy,
 }) => {
   const ledgeRef = useRef<HTMLDivElement>(null);
   const slotRefs = useRef<Array<HTMLButtonElement | null>>([]);
@@ -145,16 +148,13 @@ export const CatalogSection: React.FC<CatalogSectionProps> = ({
     <section id="catalogo" className="ledge-sec" aria-labelledby="catalog-heading">
       <div className="ledge-head">
         <h2 id="catalog-heading" className="display">
-          Il catalogo
+          {copy.heading}
         </h2>
-        <p>
-          Otto bottiglie sul banco questo mese, da produttori che lavorano in vigna senza
-          forzature. Seleziona una bottiglia per aprire la scheda di cantina.
-        </p>
+        <p>{copy.lead}</p>
       </div>
 
       <div className="catalog-controls">
-        <div className="filter-pills" role="group" aria-label="Filtra per tipologia di vino">
+        <div className="filter-pills" role="group" aria-label={copy.filterAria}>
           {WINE_CATEGORIES.map((category) => (
             <button
               key={category}
@@ -163,14 +163,14 @@ export const CatalogSection: React.FC<CatalogSectionProps> = ({
               aria-pressed={selectedCategory === category}
               onClick={() => onSelectCategory(category)}
             >
-              {category}
+              {copy.categories[category]}
             </button>
           ))}
         </div>
 
         <div className="catalog-search-wrap">
           <label htmlFor="catalog-search-input" className="sr-only">
-            Cerca per nome, vitigno, cantina o zona
+            {copy.searchLabel}
           </label>
           <input
             id="catalog-search-input"
@@ -178,20 +178,17 @@ export const CatalogSection: React.FC<CatalogSectionProps> = ({
             className="catalog-search"
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="Cerca vitigno, zona, cantina..."
+            placeholder={copy.searchPlaceholder}
           />
         </div>
       </div>
 
       {wines.length === 0 ? (
         <div className="catalog-empty" role="status">
-          <h3>Nessuna bottiglia trovata</h3>
-          <p>
-            Non ci sono etichette in mensola che corrispondono alla ricerca corrente. Puoi
-            azzerare i filtri per rivedere tutta la selezione.
-          </p>
+          <h3>{copy.emptyTitle}</h3>
+          <p>{copy.emptyBody}</p>
           <button type="button" className="btn btn-ink" onClick={handleReset}>
-            Mostra tutte le etichette
+            {copy.emptyReset}
           </button>
         </div>
       ) : (
@@ -222,7 +219,7 @@ export const CatalogSection: React.FC<CatalogSectionProps> = ({
                   onFocus={() => handleFocusSlot(index, wine)}
                   onBlur={resetLighting}
                   onClick={() => onSelectWine(wine)}
-                  aria-label={`${wine.name}, ${wine.appellation} ${wine.vintage}. Apri scheda tecnica`}
+                  aria-label={`${wine.name}, ${wine.appellation} ${wine.vintage}. ${copy.openBottleSuffix}`}
                 >
                   <div className="bottle-stage">
                     <div className="bottle-throw" aria-hidden="true" />

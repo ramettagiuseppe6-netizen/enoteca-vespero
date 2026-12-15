@@ -7,9 +7,12 @@ import { InquiryModal } from './components/InquiryModal';
 import { Navbar } from './components/Navbar';
 import { StorySection } from './components/StorySection';
 import { TastingSection } from './components/TastingSection';
+import { VintageSection } from './components/VintageSection';
+import { TRANSLATIONS, type Language } from './data/translations';
 import { WINE_CATALOG, type WineBottle, type WineCategory } from './data/wines';
 
 export const App: React.FC = () => {
+  const [lang, setLang] = useState<Language>('it');
   const [navTone, setNavTone] = useState<'light' | 'dark'>('light');
   const [scrolled, setScrolled] = useState(false);
 
@@ -21,6 +24,12 @@ export const App: React.FC = () => {
   const [inquiryInitialMsg, setInquiryInitialMsg] = useState('');
 
   const darkZoneRef = useRef<HTMLDivElement>(null);
+  const t = TRANSLATIONS[lang];
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    document.title = t.metaTitle;
+  }, [lang, t.metaTitle]);
 
   const filteredWines = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -87,18 +96,21 @@ export const App: React.FC = () => {
   return (
     <>
       <a href="#main-content" className="skip-link">
-        Salta al contenuto principale
+        {t.skipLink}
       </a>
 
       <Navbar
         tone={navTone}
         scrolled={scrolled}
+        lang={lang}
+        onChangeLang={setLang}
+        copy={t.nav}
         onOpenInquiry={() => openInquiryWithMessage('')}
       />
 
       <main id="main-content">
-        <Hero />
-        <StorySection />
+        <Hero copy={t.hero} />
+        <StorySection copy={t.story} />
         <CatalogSection
           wines={filteredWines}
           selectedCategory={selectedCategory}
@@ -106,23 +118,33 @@ export const App: React.FC = () => {
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
           onSelectWine={setActiveWine}
+          copy={t.catalog}
         />
 
         <div ref={darkZoneRef}>
-          <TastingSection onRequestTasting={(summary) => openInquiryWithMessage(summary)} />
-          <ContactSection onOpenInquiry={() => openInquiryWithMessage('')} />
+          <TastingSection
+            copy={t.tasting}
+            onRequestTasting={(summary) => openInquiryWithMessage(summary)}
+          />
+          <VintageSection copy={t.vintages} />
+          <ContactSection
+            copy={t.contact}
+            navCopy={t.nav}
+            onOpenInquiry={() => openInquiryWithMessage('')}
+          />
         </div>
       </main>
 
       <BottleSheet
         wine={activeWine}
+        lang={lang}
+        copy={t.sheet}
+        categoryLabel={activeWine ? t.catalog.categories[activeWine.category] : ''}
         onClose={() => setActiveWine(null)}
         onPrev={() => handleCycleWine(-1)}
         onNext={() => handleCycleWine(1)}
         onInquireWine={(wine) =>
-          openInquiryWithMessage(
-            `Vorrei sapere se è disponibile in enoteca: ${wine.name} (${wine.producer}, ${wine.vintage}).`
-          )
+          openInquiryWithMessage(t.sheet.inquirePrefix(wine.name, wine.producer, wine.vintage))
         }
         hasMultiple={filteredWines.length > 1}
       />
@@ -130,6 +152,7 @@ export const App: React.FC = () => {
       <InquiryModal
         open={inquiryOpen}
         initialMessage={inquiryInitialMsg}
+        copy={t.modal}
         onClose={() => setInquiryOpen(false)}
       />
     </>

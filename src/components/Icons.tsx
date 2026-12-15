@@ -66,3 +66,23 @@ export const CloseIcon: React.FC = () => (
     />
   </svg>
 );
+
+export const GlobeIcon: React.FC = () => (
+  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+    <circle cx="8" cy="8" r="6.2" stroke="currentColor" strokeWidth="1.3" />
+    <ellipse cx="8" cy="8" rx="2.9" ry="6.2" stroke="currentColor" strokeWidth="1.2" />
+    <line x1="2" y1="8" x2="14" y2="8" stroke="currentColor" strokeWidth="1.2" />
+  </svg>
+);
+
+export const ChevronDownIcon: React.FC = () => (
+  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+    <path
+      d="M3.5 5.5L7 9L10.5 5.5"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);

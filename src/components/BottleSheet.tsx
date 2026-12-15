@@ -1,10 +1,14 @@
 import React, { useEffect, useRef } from 'react';
+import { WINE_TRANSLATIONS, type Language, type SiteTranslation } from '../data/translations';
 import type { WineBottle } from '../data/wines';
 import { BottleArtwork } from './BottleArtwork';
 import { ChevronLeftIcon, ChevronRightIcon, CloseIcon } from './Icons';
 
 interface BottleSheetProps {
   wine: WineBottle | null;
+  lang: Language;
+  copy: SiteTranslation['sheet'];
+  categoryLabel: string;
   onClose: () => void;
   onPrev: () => void;
   onNext: () => void;
@@ -14,6 +18,9 @@ interface BottleSheetProps {
 
 export const BottleSheet: React.FC<BottleSheetProps> = ({
   wine,
+  lang,
+  copy,
+  categoryLabel,
   onClose,
   onPrev,
   onNext,
@@ -56,6 +63,13 @@ export const BottleSheet: React.FC<BottleSheetProps> = ({
   }, [wine, onClose, onPrev, onNext, hasMultiple]);
 
   if (!wine) return null;
+
+  const localized = WINE_TRANSLATIONS[lang][wine.id] ?? {
+    vinification: wine.vinification,
+    tastingNote: wine.tastingNote,
+    pairing: wine.pairing,
+    shelfNote: wine.shelfNote,
+  };
 
   const handleTouchStart = (e: React.TouchEvent<HTMLElement>) => {
     const bodyEl = bodyRef.current;
@@ -118,7 +132,7 @@ export const BottleSheet: React.FC<BottleSheetProps> = ({
                   type="button"
                   className="icon-btn"
                   onClick={onPrev}
-                  aria-label="Bottiglia precedente"
+                  aria-label={copy.prevBottle}
                 >
                   <ChevronLeftIcon />
                 </button>
@@ -126,7 +140,7 @@ export const BottleSheet: React.FC<BottleSheetProps> = ({
                   type="button"
                   className="icon-btn"
                   onClick={onNext}
-                  aria-label="Bottiglia successiva"
+                  aria-label={copy.nextBottle}
                 >
                   <ChevronRightIcon />
                 </button>
@@ -139,7 +153,7 @@ export const BottleSheet: React.FC<BottleSheetProps> = ({
             type="button"
             className="icon-btn"
             onClick={onClose}
-            aria-label="Chiudi scheda bottiglia"
+            aria-label={copy.closeSheet}
           >
             <CloseIcon />
           </button>
@@ -151,7 +165,7 @@ export const BottleSheet: React.FC<BottleSheetProps> = ({
           </div>
 
           <span className="sheet-cat">
-            {wine.category} · {wine.vintage}
+            {categoryLabel} · {wine.vintage}
           </span>
           <h2 id="bottle-sheet-title" className="sheet-title">
             {wine.name}
@@ -160,28 +174,28 @@ export const BottleSheet: React.FC<BottleSheetProps> = ({
             {wine.producer} · {wine.appellation}, {wine.region}
           </p>
 
-          <p className="sheet-quote">“{wine.tastingNote}”</p>
+          <p className="sheet-quote">“{localized.tastingNote}”</p>
 
           <dl className="sheet-specs">
             <div className="sheet-spec-row">
-              <dt>Vitigno</dt>
+              <dt>{copy.grape}</dt>
               <dd>{wine.grape}</dd>
             </div>
             <div className="sheet-spec-row">
-              <dt>Cantina</dt>
-              <dd>{wine.vinification}</dd>
+              <dt>{copy.cellar}</dt>
+              <dd>{localized.vinification}</dd>
             </div>
             <div className="sheet-spec-row">
-              <dt>Abbinamenti</dt>
-              <dd>{wine.pairing}</dd>
+              <dt>{copy.pairing}</dt>
+              <dd>{localized.pairing}</dd>
             </div>
             <div className="sheet-spec-row">
-              <dt>Servizio</dt>
+              <dt>{copy.serving}</dt>
               <dd className="num">{wine.servingTemp}</dd>
             </div>
             <div className="sheet-spec-row">
-              <dt>Nota</dt>
-              <dd>{wine.shelfNote}</dd>
+              <dt>{copy.note}</dt>
+              <dd>{localized.shelfNote}</dd>
             </div>
           </dl>
         </div>
@@ -192,12 +206,9 @@ export const BottleSheet: React.FC<BottleSheetProps> = ({
             className="btn btn-ink btn-lg"
             onClick={() => onInquireWine(wine)}
           >
-            Chiedi disponibilità in enoteca
+            {copy.inquireBtn}
           </button>
-          <p className="sheet-foot-note">
-            Consultazione vetrina senza vendita online. Le bottiglie si ritirano o si scelgono in
-            sede.
-          </p>
+          <p className="sheet-foot-note">{copy.footNote}</p>
         </div>
       </aside>
     </>

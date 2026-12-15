@@ -1,6 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { STORY_COPY } from '../data/enoteca';
+import type { SiteTranslation } from '../data/translations';
 import { ChevronLeftIcon, ChevronRightIcon } from './Icons';
+
+interface StorySectionProps {
+  copy: SiteTranslation['story'];
+}
 
 const TOPO_NODES = [
   { x: 112, y: 24, label: 'Etna' },
@@ -12,15 +16,16 @@ const TOPO_NODES = [
 const TOPO_PATH =
   'M 18 96 L 78 36 Q 98 18, 112 24 Q 126 30, 146 42 C 194 56, 224 62, 256 66 C 312 73, 356 81, 406 86 C 454 90, 490 92, 526 92 L 582 92';
 
-export const StorySection: React.FC = () => {
+export const StorySection: React.FC<StorySectionProps> = ({ copy }) => {
   const sectionRef = useRef<HTMLElement>(null);
+  const mediaColRef = useRef<HTMLDivElement>(null);
   const chapterRefs = useRef<Array<HTMLLIElement | null>>([]);
   const [activeIdx, setActiveIdx] = useState(0);
   const [prefersReduced, setPrefersReduced] = useState(false);
   const [preloadSlides, setPreloadSlides] = useState(false);
 
-  const chapters = STORY_COPY.chapters;
-  const activeChapter = chapters[activeIdx];
+  const chapters = copy.chapters;
+  const activeChapter = chapters[activeIdx] ?? chapters[0];
 
   useEffect(() => {
     const el = sectionRef.current;
@@ -51,9 +56,15 @@ export const StorySection: React.FC = () => {
 
     const updateFromScroll = () => {
       rafId = null;
-      if (window.innerWidth <= 960) return;
+      const isMobile = window.innerWidth <= 960;
+      const stickyBottom = isMobile
+        ? mediaColRef.current?.getBoundingClientRect().bottom ?? window.innerHeight * 0.42
+        : 0;
 
-      const targetY = window.innerHeight * 0.46;
+      const targetY = isMobile
+        ? Math.min(window.innerHeight * 0.78, stickyBottom + (window.innerHeight - stickyBottom) * 0.36)
+        : window.innerHeight * 0.46;
+
       let bestIdx = 0;
       let bestDist = Infinity;
 
@@ -88,10 +99,22 @@ export const StorySection: React.FC = () => {
 
   const goToChapter = (idx: number) => {
     setActiveIdx(idx);
+    const targetEl = chapterRefs.current[idx];
+    if (!targetEl) return;
+
     if (window.innerWidth > 960) {
-      chapterRefs.current[idx]?.scrollIntoView({
+      targetEl.scrollIntoView({
         behavior: prefersReduced ? 'auto' : 'smooth',
         block: 'center',
+      });
+    } else {
+      const stickyHeight = mediaColRef.current?.getBoundingClientRect().height ?? 260;
+      const navOffset = 80;
+      const rect = targetEl.getBoundingClientRect();
+      const targetTop = window.scrollY + rect.top - stickyHeight - navOffset - 16;
+      window.scrollTo({
+        top: Math.max(0, targetTop),
+        behavior: prefersReduced ? 'auto' : 'smooth',
       });
     }
   };
@@ -105,51 +128,17 @@ export const StorySection: React.FC = () => {
 
   return (
     <section ref={sectionRef} id="storia" className="story-sec" aria-labelledby="story-heading">
-      <div className="story-grid">
-        <div className="story-left-col">
-          <p className="story-kicker">La storia · Riposto, ai piedi dell’Etna</p>
+      <div className="story-layout">
+        <div className="story-intro">
+          <p className="story-kicker">{copy.kicker}</p>
           <h2 id="story-heading" className="display story-heading">
-            {STORY_COPY.heading}
+            {copy.heading}
           </h2>
-          <p className="story-lead">{STORY_COPY.lead}</p>
-          <div className="story-body">
-            {STORY_COPY.paragraphs.map((paragraph, i) => (
-              <p key={i}>{paragraph}</p>
-            ))}
-          </div>
-
-          <ol className="story-chapters" aria-label="Tappe del racconto">
-            {chapters.map((chapter, idx) => {
-              const isActive = idx === activeIdx;
-              return (
-                <li
-                  key={chapter.index}
-                  ref={(el) => {
-                    chapterRefs.current[idx] = el;
-                  }}
-                  className="story-chapter"
-                  data-active={isActive ? 'true' : 'false'}
-                >
-                  <button
-                    type="button"
-                    className="story-chapter-btn"
-                    aria-current={isActive ? 'step' : undefined}
-                    onClick={() => goToChapter(idx)}
-                  >
-                    <span className="story-chapter-idx num">{chapter.index}</span>
-                    <span className="story-chapter-text">
-                      <span className="story-chapter-place">{chapter.place}</span>
-                      <span className="story-chapter-title">{chapter.title}</span>
-                      <span className="story-chapter-desc">{chapter.body}</span>
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
-          </ol>
+          <p className="story-lead">{copy.lead}</p>
+          <p className="story-paragraph">{copy.paragraph}</p>
         </div>
 
-        <div className="story-media-col">
+        <div ref={mediaColRef} className="story-media-col">
           <div className="story-relief" aria-hidden="true">
             <svg viewBox="0 0 600 112" fill="none" className="story-relief-svg">
               <path
@@ -213,17 +202,17 @@ export const StorySection: React.FC = () => {
               </g>
             </svg>
             <div className="story-relief-labels">
-              <span>Vetta dell’Etna</span>
+              <span>{copy.peakLabel}</span>
               <span className="story-relief-active">{activeChapter.place}</span>
-              <span>Porto di Riposto</span>
+              <span>{copy.harborLabel}</span>
             </div>
           </div>
 
           <div
             className="story-carousel"
             role="region"
-            aria-roledescription="carrellata"
-            aria-label="Immagini dal vulcano al porto di Riposto"
+            aria-roledescription="carousel"
+            aria-label={copy.carouselAria}
           >
             <div className="story-photo-frame">
               {chapters.map((chapter, idx) => {
@@ -234,8 +223,8 @@ export const StorySection: React.FC = () => {
                     key={chapter.index}
                     src={chapter.image}
                     alt={chapter.imageAlt}
-                    width={1200}
-                    height={900}
+                    width={1152}
+                    height={864}
                     loading="lazy"
                     decoding="async"
                     className="story-slide-img"
@@ -258,7 +247,7 @@ export const StorySection: React.FC = () => {
                   type="button"
                   className="icon-btn"
                   onClick={() => handleStep(-1)}
-                  aria-label="Tappa precedente"
+                  aria-label={copy.prevBtn}
                 >
                   <ChevronLeftIcon />
                 </button>
@@ -266,16 +255,46 @@ export const StorySection: React.FC = () => {
                   type="button"
                   className="icon-btn"
                   onClick={() => handleStep(1)}
-                  aria-label="Tappa successiva"
+                  aria-label={copy.nextBtn}
                 >
                   <ChevronRightIcon />
                 </button>
               </div>
 
-              <span className="story-scroll-hint">Scorri per seguire il percorso</span>
+              <span className="story-scroll-hint">{copy.scrollHint}</span>
             </div>
           </div>
         </div>
+
+        <ol className="story-chapters" aria-label={copy.chaptersAria}>
+          {chapters.map((chapter, idx) => {
+            const isActive = idx === activeIdx;
+            return (
+              <li
+                key={chapter.index}
+                ref={(el) => {
+                  chapterRefs.current[idx] = el;
+                }}
+                className="story-chapter"
+                data-active={isActive ? 'true' : 'false'}
+              >
+                <button
+                  type="button"
+                  className="story-chapter-btn"
+                  aria-current={isActive ? 'step' : undefined}
+                  onClick={() => goToChapter(idx)}
+                >
+                  <span className="story-chapter-idx num">{chapter.index}</span>
+                  <span className="story-chapter-text">
+                    <span className="story-chapter-place">{chapter.place}</span>
+                    <span className="story-chapter-title">{chapter.title}</span>
+                    <span className="story-chapter-desc">{chapter.body}</span>
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ol>
       </div>
     </section>
   );

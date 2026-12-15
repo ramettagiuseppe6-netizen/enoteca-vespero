@@ -1,48 +1,26 @@
-import React, { useState } from 'react';
-import { ENOTECA_INFO, OPENING_HOURS } from '../data/enoteca';
+import React from 'react';
+import { ENOTECA_INFO } from '../data/enoteca';
+import type { SiteTranslation } from '../data/translations';
 
 interface ContactSectionProps {
+  copy: SiteTranslation['contact'];
+  navCopy: SiteTranslation['nav'];
   onOpenInquiry: () => void;
 }
 
-export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenInquiry }) => {
-  const [bottleQuery, setBottleQuery] = useState('');
-  const [contactEmail, setContactEmail] = useState('');
-  const [formState, setFormState] = useState<'idle' | 'loading' | 'done'>('idle');
-  const [formError, setFormError] = useState<string | null>(null);
-
-  const handleQuickCheck = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!bottleQuery.trim()) {
-      setFormError('Indica il nome della bottiglia o del produttore che stai cercando.');
-      return;
-    }
-    if (!contactEmail.trim() || !contactEmail.includes('@')) {
-      setFormError('Inserisci un indirizzo email valido per la risposta.');
-      return;
-    }
-    setFormError(null);
-    setFormState('loading');
-    window.setTimeout(() => {
-      setFormState('done');
-    }, 350);
-  };
-
-  const resetQuickForm = () => {
-    setBottleQuery('');
-    setContactEmail('');
-    setFormState('idle');
-    setFormError(null);
-  };
-
+export const ContactSection: React.FC<ContactSectionProps> = ({
+  copy,
+  navCopy,
+  onOpenInquiry,
+}) => {
   return (
     <section id="contatti" className="closing" aria-labelledby="contact-heading">
       <div className="closing-grid">
         <div>
           <h2 id="contact-heading" className="display">
-            Passa in
+            {copy.headingLine1}
             <br />
-            enoteca
+            {copy.headingLine2}
           </h2>
 
           <a
@@ -53,10 +31,10 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenInquiry })
           >
             {ENOTECA_INFO.addressLine1}
           </a>
-          <p className="closing-sub">{ENOTECA_INFO.addressLine2}</p>
+          <p className="closing-sub">{copy.addressSub}</p>
 
-          <ul className="hours-list" aria-label="Orari di apertura">
-            {OPENING_HOURS.map((row) => (
+          <ul className="hours-list" aria-label={copy.hoursAria}>
+            {copy.hours.map((row) => (
               <li key={row.days}>
                 <span>{row.days}</span>
                 <span className="num">{row.hours}</span>
@@ -66,85 +44,54 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenInquiry })
 
           <div className="contact-actions">
             <a href={ENOTECA_INFO.phoneHref} className="btn btn-dark-ghost">
-              Chiama {ENOTECA_INFO.phoneDisplay}
+              {copy.callPrefix} {ENOTECA_INFO.phoneDisplay}
             </a>
             <a href={`mailto:${ENOTECA_INFO.email}`} className="btn btn-dark-ghost">
-              Email
+              {copy.emailBtn}
             </a>
             <button type="button" className="btn btn-wine" onClick={onOpenInquiry}>
-              Prenota un tavolo
+              {copy.bookTableBtn}
             </button>
           </div>
         </div>
 
-        <div className="inquiry-card">
-          <h3>Cerchi un’annata precisa?</h3>
-          <p>
-            La cantina custodisce bottiglie non esposte sul banco. Chiedi conferma della
-            disponibilità prima di passare.
-          </p>
+        <div className="streetview-card">
+          <div className="streetview-head">
+            <h3>{copy.streetViewTitle}</h3>
+            <p>{copy.streetViewSub}</p>
+          </div>
 
-          {formState === 'done' ? (
-            <div className="form-success" role="status">
-              <strong>Richiesta registrata (demo vetrina)</strong>
-              <p style={{ margin: '8px 0 16px', fontSize: '15px', color: 'var(--soft-dark)' }}>
-                Hai chiesto informazioni per “{bottleQuery.trim()}”. In produzione la risposta
-                partirebbe verso {contactEmail.trim()}.
-              </p>
-              <button type="button" className="btn btn-dark-ghost" onClick={resetQuickForm}>
-                Nuova richiesta
-              </button>
-            </div>
-          ) : (
-            <form onSubmit={handleQuickCheck} noValidate>
-              {formError && (
-                <p className="form-error" role="alert">
-                  {formError}
-                </p>
-              )}
+          <div className="streetview-frame-wrap">
+            <iframe
+              src={ENOTECA_INFO.streetViewEmbedUrl}
+              title={copy.streetViewIframeTitle}
+              width={600}
+              height={450}
+              loading="lazy"
+              allowFullScreen
+              referrerPolicy="strict-origin-when-cross-origin"
+              className="streetview-frame"
+            />
+          </div>
 
-              <div className="field-group">
-                <label htmlFor="quick-bottle">Vino o produttore</label>
-                <input
-                  id="quick-bottle"
-                  type="text"
-                  className="field-input"
-                  placeholder="Es. Barolo 2018, Etna Bianco..."
-                  value={bottleQuery}
-                  onChange={(e) => setBottleQuery(e.target.value)}
-                />
-              </div>
-
-              <div className="field-group">
-                <label htmlFor="quick-email">La tua email</label>
-                <input
-                  id="quick-email"
-                  type="email"
-                  className="field-input"
-                  placeholder="nome@esempio.it"
-                  value={contactEmail}
-                  onChange={(e) => setContactEmail(e.target.value)}
-                />
-              </div>
-
-              <button
-                type="submit"
-                className="btn btn-wine btn-lg"
-                disabled={formState === 'loading'}
-              >
-                {formState === 'loading' ? 'Verifica in corso...' : 'Chiedi disponibilità'}
-              </button>
-            </form>
-          )}
+          <a
+            href={ENOTECA_INFO.mapsUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="streetview-link"
+          >
+            {copy.streetViewOpenLink}
+          </a>
         </div>
       </div>
 
       <footer className="site-footer">
-        <span>{ENOTECA_INFO.demoNotice}</span>
-        <nav className="footer-links" aria-label="Link di navigazione a piè di pagina">
-          <a href="#storia">Storia</a>
-          <a href="#catalogo">Catalogo</a>
-          <a href="#degustazioni">Degustazioni</a>
+        <span>{copy.demoNotice}</span>
+        <nav className="footer-links" aria-label={copy.footerAria}>
+          <a href="#storia">{navCopy.story}</a>
+          <a href="#catalogo">{navCopy.catalog}</a>
+          <a href="#degustazioni">{navCopy.tastings}</a>
+          <a href="#annate">{navCopy.vintages}</a>
           <a href={ENOTECA_INFO.instagramUrl} target="_blank" rel="noreferrer">
             Instagram
           </a>
