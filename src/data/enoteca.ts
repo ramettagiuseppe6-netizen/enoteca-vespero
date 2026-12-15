@@ -3,9 +3,9 @@ export const ENOTECA_INFO = {
   addressLine1: 'Corso Italia 9',
   addressLine2: '95018 Riposto (CT) · La Vineria',
   mapsUrl:
-    'https://www.google.com/maps/place/La+Vineria/@37.7318282,15.2051389,5a,75y,11.31h,89.35t/data=!3m7!1e1!3m5!1s9E8zr8DgPMLrD-muVzPtvw!2e0!6shttps:%2F%2Fstreetviewpixels-pa.clients6.google.com%2Fv1%2Fthumbnail%3Fcb_client%3Dmaps_sv.tactile%26w%3D900%26h%3D600%26pitch%3D0.646484000000001%26panoid%3D9E8zr8DgPMLrD-muVzPtvw%26yaw%3D11.312025!7i16384!8i8192!4m14!1m7!3m6!1s0x131406102e01ac73:0xa112d5c903fad518!2sLa+Vineria!8m2!3d37.7319782!4d15.205108!16s%2Fg%2F1ptw7m9qj!3m5!1s0x131406102e01ac73:0xa112d5c903fad518!8m2!3d37.7319782!4d15.205108!16s%2Fg%2F1ptw7m9qj?entry=ttu',
+    'https://www.google.com/maps/place/La+Vineria/@37.7318264,15.2051628,6a,75y,350.46h,90t/data=!3m8!1e1!3m6!1s4sIzwbHM9QV6UiFC4zgEYw!2e0!5s20170701T000000!6shttps:%2F%2Fstreetviewpixels-pa.clients6.google.com%2Fv1%2Fthumbnail%3Fcb_client%3Dmaps_sv.tactile%26w%3D900%26h%3D600%26pitch%3D0%26panoid%3D4sIzwbHM9QV6UiFC4zgEYw%26yaw%3D350.45944!7i13312!8i6656!4m16!1m8!3m7!1s0x131406102e01ac73:0xa112d5c903fad518!2sLa+Vineria!8m2!3d37.7319782!4d15.205108!10e5!16s%2Fg%2F1ptw7m9qj!3m6!1s0x131406102e01ac73:0xa112d5c903fad518!8m2!3d37.7319782!4d15.205108!10e5!16s%2Fg%2F1ptw7m9qj?entry=ttu',
   streetViewEmbedUrl:
-    'https://www.google.com/maps/embed?pb=!4v1797351325537!6m8!1m7!1s9E8zr8DgPMLrD-muVzPtvw!2m2!1d37.7318282240463!2d15.20513889011742!3f11.312025!4f-0.646484000000001!5f0.7820865974627469',
+    'https://www.google.com/maps/embed?pb=!4v1797352659890!6m8!1m7!1s4sIzwbHM9QV6UiFC4zgEYw!2m2!1d37.73182642427287!2d15.20516281376038!3f350.45944!4f0!5f0.7820865974627469',
   phoneDisplay: '+39 095 000 0142',
   phoneHref: 'tel:+390950000142',
   email: 'cantina@vespero-demo.it',
