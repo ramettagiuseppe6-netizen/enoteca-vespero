@@ -67,11 +67,10 @@ export const ContactChoiceModal: React.FC<ContactChoiceModalProps> = ({
           <a
             ref={callLinkRef}
             href={ENOTECA_INFO.phoneHref}
-            className="btn btn-wine btn-lg"
+            className="btn btn-wine btn-lg choice-call-btn"
             onClick={onClose}
           >
-            <span>{copy.callNow}</span>
-            <span className="num">· {ENOTECA_INFO.phoneDisplay}</span>
+            {copy.callNow} · <span className="num">{ENOTECA_INFO.phoneDisplay}</span>
           </a>
 
           <button

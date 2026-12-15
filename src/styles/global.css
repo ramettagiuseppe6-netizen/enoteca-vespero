@@ -2176,6 +2176,12 @@ select:disabled {
   gap: 12px;
 }
 
+.choice-call-btn {
+  padding: 0 18px;
+  font-size: clamp(14.5px, 3.8vw, 17px);
+  white-space: nowrap;
+}
+
 @keyframes fadeIn {
   from {
     opacity: 0;
