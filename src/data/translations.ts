@@ -149,6 +149,13 @@ export interface SiteTranslation {
     demoNotice: string;
     footerAria: string;
   };
+  contactChoice: {
+    title: string;
+    closeAria: string;
+    lead: string;
+    callNow: string;
+    writeUs: string;
+  };
   modal: {
     title: string;
     closeAria: string;
@@ -183,7 +190,7 @@ export const TRANSLATIONS: Record<Language, SiteTranslation> = {
       tastings: 'Degustazioni',
       vintages: 'Annate',
       visit: 'Contatti',
-      inquireCta: 'Chiedi in cantina',
+      inquireCta: 'Contattaci',
       menu: 'Menu',
       close: 'Chiudi',
       langLabel: 'Lingua',
@@ -362,6 +369,13 @@ export const TRANSLATIONS: Record<Language, SiteTranslation> = {
       demoNotice: 'Sito vetrina dimostrativo · Catalogo, orari e recapiti telefonici sono illustrativi.',
       footerAria: 'Link di navigazione a piè di pagina',
     },
+    contactChoice: {
+      title: 'Contattaci',
+      closeAria: 'Chiudi opzioni di contatto',
+      lead: 'Corso Italia 9, Riposto. Scegli se chiamarci direttamente o lasciarci un messaggio.',
+      callNow: 'Chiama ora',
+      writeUs: 'Scrivici',
+    },
     modal: {
       title: 'Scrivi alla cantina',
       closeAria: 'Chiudi finestra di contatto',
@@ -396,7 +410,7 @@ export const TRANSLATIONS: Record<Language, SiteTranslation> = {
       tastings: 'Tastings',
       vintages: 'Vintages',
       visit: 'Visit',
-      inquireCta: 'Ask the cellar',
+      inquireCta: 'Contact us',
       menu: 'Menu',
       close: 'Close',
       langLabel: 'Language',
@@ -575,6 +589,13 @@ export const TRANSLATIONS: Record<Language, SiteTranslation> = {
       demoNotice: 'Demo showcase website · Catalog, hours, and phone numbers are illustrative.',
       footerAria: 'Footer navigation links',
     },
+    contactChoice: {
+      title: 'Contact us',
+      closeAria: 'Close contact options',
+      lead: 'Corso Italia 9, Riposto. Choose whether to call the cellar directly or send a message.',
+      callNow: 'Call now',
+      writeUs: 'Write to us',
+    },
     modal: {
       title: 'Message the cellar',
       closeAria: 'Close contact window',
@@ -608,7 +629,7 @@ export const TRANSLATIONS: Record<Language, SiteTranslation> = {
       tastings: 'Dégustations',
       vintages: 'Millésimes',
       visit: 'Contact',
-      inquireCta: 'Écrire à la cave',
+      inquireCta: 'Contactez-nous',
       menu: 'Menu',
       close: 'Fermer',
       langLabel: 'Langue',
@@ -787,6 +808,13 @@ export const TRANSLATIONS: Record<Language, SiteTranslation> = {
       demoNotice: 'Site vitrine de démonstration · Catalogue, horaires et téléphone sont illustratifs.',
       footerAria: 'Liens de navigation en pied de page',
     },
+    contactChoice: {
+      title: 'Contactez-nous',
+      closeAria: 'Fermer les options de contact',
+      lead: 'Corso Italia 9, Riposto. Choisissez d’appeler la cave directement ou de nous écrire.',
+      callNow: 'Appeler maintenant',
+      writeUs: 'Écrivez-nous',
+    },
     modal: {
       title: 'Écrire à la cave',
       closeAria: 'Fermer la fenêtre de contact',
@@ -821,7 +849,7 @@ export const TRANSLATIONS: Record<Language, SiteTranslation> = {
       tastings: 'Catas',
       vintages: 'Añadas',
       visit: 'Contacto',
-      inquireCta: 'Consultar bodega',
+      inquireCta: 'Contáctanos',
       menu: 'Menú',
       close: 'Cerrar',
       langLabel: 'Idioma',
@@ -999,6 +1027,13 @@ export const TRANSLATIONS: Record<Language, SiteTranslation> = {
       streetViewOpenLink: 'Abrir en Google Street View',
       demoNotice: 'Sitio escaparate de demostración · Catálogo, horarios y teléfono son ilustrativos.',
       footerAria: 'Enlaces de navegación del pie de página',
+    },
+    contactChoice: {
+      title: 'Contáctanos',
+      closeAria: 'Cerrar opciones de contacto',
+      lead: 'Corso Italia 9, Riposto. Elige si prefieres llamarnos directamente o escribirnos.',
+      callNow: 'Llamar ahora',
+      writeUs: 'Escríbenos',
     },
     modal: {
       title: 'Escribe a la bodega',

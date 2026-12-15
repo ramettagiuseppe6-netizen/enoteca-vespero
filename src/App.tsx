@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { BottleSheet } from './components/BottleSheet';
 import { CatalogSection } from './components/CatalogSection';
+import { ContactChoiceModal } from './components/ContactChoiceModal';
 import { ContactSection } from './components/ContactSection';
 import { Hero } from './components/Hero';
 import { InquiryModal } from './components/InquiryModal';
@@ -22,6 +23,7 @@ export const App: React.FC = () => {
 
   const [inquiryOpen, setInquiryOpen] = useState(false);
   const [inquiryInitialMsg, setInquiryInitialMsg] = useState('');
+  const [choiceOpen, setChoiceOpen] = useState(false);
 
   const darkZoneRef = useRef<HTMLDivElement>(null);
   const t = TRANSLATIONS[lang];
@@ -89,6 +91,7 @@ export const App: React.FC = () => {
 
   const openInquiryWithMessage = (msg: string) => {
     setActiveWine(null);
+    setChoiceOpen(false);
     setInquiryInitialMsg(msg);
     setInquiryOpen(true);
   };
@@ -105,7 +108,7 @@ export const App: React.FC = () => {
         lang={lang}
         onChangeLang={setLang}
         copy={t.nav}
-        onOpenInquiry={() => openInquiryWithMessage('')}
+        onOpenInquiry={() => setChoiceOpen(true)}
       />
 
       <main id="main-content">
@@ -147,6 +150,13 @@ export const App: React.FC = () => {
           openInquiryWithMessage(t.sheet.inquirePrefix(wine.name, wine.producer, wine.vintage))
         }
         hasMultiple={filteredWines.length > 1}
+      />
+
+      <ContactChoiceModal
+        open={choiceOpen}
+        copy={t.contactChoice}
+        onClose={() => setChoiceOpen(false)}
+        onSelectWrite={() => openInquiryWithMessage('')}
       />
 
       <InquiryModal
