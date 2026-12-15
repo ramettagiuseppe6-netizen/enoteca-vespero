@@ -21,6 +21,7 @@ const TOPO_PATH =
 
 export const StorySection: React.FC<StorySectionProps> = ({ copy }) => {
   const sectionRef = useRef<HTMLElement>(null);
+  const mediaColRef = useRef<HTMLDivElement>(null);
   const chapterRefs = useRef<Array<HTMLLIElement | null>>([]);
   const [activeIdx, setActiveIdx] = useState(0);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -94,6 +95,15 @@ export const StorySection: React.FC<StorySectionProps> = ({ copy }) => {
     };
   }, [chapters.length]);
 
+  const centerMobileStage = () => {
+    requestAnimationFrame(() => {
+      mediaColRef.current?.scrollIntoView({
+        behavior: prefersReduced ? 'auto' : 'smooth',
+        block: window.innerHeight >= 740 ? 'center' : 'start',
+      });
+    });
+  };
+
   const goToChapter = (idx: number, openOnMobile = false) => {
     setPreloadSlides(true);
     setActiveIdx(idx);
@@ -104,7 +114,9 @@ export const StorySection: React.FC<StorySectionProps> = ({ copy }) => {
         block: 'center',
       });
     } else if (openOnMobile) {
+      const wasClosed = !mobileOpen;
       setMobileOpen(true);
+      if (wasClosed) centerMobileStage();
     }
   };
 
@@ -114,7 +126,13 @@ export const StorySection: React.FC<StorySectionProps> = ({ copy }) => {
 
   const handleMountainToggle = () => {
     setPreloadSlides(true);
-    setMobileOpen((prev) => !prev);
+    setMobileOpen((prev) => {
+      const next = !prev;
+      if (next && window.innerWidth <= 960) {
+        centerMobileStage();
+      }
+      return next;
+    });
   };
 
   const handleStep = (dir: -1 | 1) => {
@@ -137,7 +155,7 @@ export const StorySection: React.FC<StorySectionProps> = ({ copy }) => {
         </div>
 
         <div className="story-mobile-track">
-          <div className="story-media-col">
+          <div ref={mediaColRef} className="story-media-col">
             <div className="story-relief">
               <div className="story-relief-stage">
                 <svg
