@@ -13,12 +13,30 @@ const TOPO_PATH =
   'M 18 96 L 78 36 Q 98 18, 112 24 Q 126 30, 146 42 C 194 56, 224 62, 256 66 C 312 73, 356 81, 406 86 C 454 90, 490 92, 526 92 L 582 92';
 
 export const StorySection: React.FC = () => {
+  const sectionRef = useRef<HTMLElement>(null);
   const chapterRefs = useRef<Array<HTMLLIElement | null>>([]);
   const [activeIdx, setActiveIdx] = useState(0);
   const [prefersReduced, setPrefersReduced] = useState(false);
+  const [preloadSlides, setPreloadSlides] = useState(false);
 
   const chapters = STORY_COPY.chapters;
   const activeChapter = chapters[activeIdx];
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setPreloadSlides(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '350px 0px' }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -86,7 +104,7 @@ export const StorySection: React.FC = () => {
   const activeNode = TOPO_NODES[activeIdx] ?? TOPO_NODES[0];
 
   return (
-    <section id="storia" className="story-sec" aria-labelledby="story-heading">
+    <section ref={sectionRef} id="storia" className="story-sec" aria-labelledby="story-heading">
       <div className="story-grid">
         <div className="story-left-col">
           <p className="story-kicker">La storia · Riposto, ai piedi dell’Etna</p>
@@ -208,18 +226,23 @@ export const StorySection: React.FC = () => {
             aria-label="Immagini dal vulcano al porto di Riposto"
           >
             <div className="story-photo-frame">
-              {chapters.map((chapter, idx) => (
-                <img
-                  key={chapter.index}
-                  src={chapter.image}
-                  alt={chapter.imageAlt}
-                  width={1200}
-                  height={900}
-                  loading={idx === 0 ? 'eager' : 'lazy'}
-                  className="story-slide-img"
-                  data-active={idx === activeIdx ? 'true' : 'false'}
-                />
-              ))}
+              {chapters.map((chapter, idx) => {
+                const shouldRender = idx === activeIdx || preloadSlides;
+                if (!shouldRender) return null;
+                return (
+                  <img
+                    key={chapter.index}
+                    src={chapter.image}
+                    alt={chapter.imageAlt}
+                    width={1200}
+                    height={900}
+                    loading="lazy"
+                    decoding="async"
+                    className="story-slide-img"
+                    data-active={idx === activeIdx ? 'true' : 'false'}
+                  />
+                );
+              })}
 
               <div className="story-slide-caption">
                 <span className="story-slide-place">{activeChapter.place}</span>
